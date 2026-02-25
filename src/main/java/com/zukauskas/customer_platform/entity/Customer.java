@@ -1,9 +1,10 @@
 package com.zukauskas.customer_platform.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.AllArgsConstructor;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -15,6 +16,8 @@ import java.util.List;
 public class Customer {
     
     @Id
+//    @GeneratedValue(generator = "UUID")
+//    private UUID id;
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     

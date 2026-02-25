@@ -1,7 +1,10 @@
 package com.zukauskas.customer_platform.controller;
 
-import com.zukauskas.customer_platform.entity.Customer;
+import com.zukauskas.customer_platform.dto.CustomerCreateRequest;
+import com.zukauskas.customer_platform.dto.CustomerResponse;
+import com.zukauskas.customer_platform.dto.CustomerUpdateRequest;
 import com.zukauskas.customer_platform.service.CustomerService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,28 +20,31 @@ public class CustomerController {
     private final CustomerService customerService;
     
     @PostMapping
-    public ResponseEntity<Customer> createCustomer(@RequestBody Customer customer) {
-        Customer createdCustomer = customerService.createCustomer(customer);
+    public ResponseEntity<CustomerResponse> createCustomer(@Valid @RequestBody CustomerCreateRequest request) {
+        // @Valid triggers validation automatically
+        // @RequestBody converts JSON → CustomerCreateRequest DTO
+        CustomerResponse createdCustomer = customerService.createCustomer(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(createdCustomer);
     }
     
     @GetMapping
-    public ResponseEntity<List<Customer>> getAllCustomers() {
-        List<Customer> customers = customerService.getAllCustomers();
+    public ResponseEntity<List<CustomerResponse>> getAllCustomers() {
+        List<CustomerResponse> customers = customerService.getAllCustomers();
         return ResponseEntity.ok(customers);
     }
     
     @GetMapping("/{id}")
-    public ResponseEntity<Customer> getCustomerById(@PathVariable Long id) {
+    public ResponseEntity<CustomerResponse> getCustomerById(@PathVariable Long id) {
         return customerService.getCustomerById(id)
-            .map(customer -> ResponseEntity.ok(customer))
+            .map(ResponseEntity::ok)
             .orElse(ResponseEntity.notFound().build());
     }
     
     @PutMapping("/{id}")
-    public ResponseEntity<Customer> updateCustomer(@PathVariable Long id, @RequestBody Customer customerDetails) {
+    public ResponseEntity<CustomerResponse> updateCustomer(@PathVariable Long id,
+                                                           @Valid @RequestBody CustomerUpdateRequest request) {
         try {
-            Customer updatedCustomer = customerService.updateCustomer(id, customerDetails);
+            CustomerResponse updatedCustomer = customerService.updateCustomer(id, request);
             return ResponseEntity.ok(updatedCustomer);
         } catch (RuntimeException e) {
             return ResponseEntity.notFound().build();
